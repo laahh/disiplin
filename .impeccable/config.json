@@ -1,0 +1,41 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-12-06T05:29:27.195Z",
+        "reason": "Matches font already used by erg.html/q3.html, the sibling decks this file intentionally replicates the engine/style of"
+      },
+      {
+        "rule": "kicker-above-heading",
+        "value": "*",
+        "files": [
+          "alignment.html"
+        ],
+        "createdAt": "2026-12-06T05:29:36.048Z",
+        "reason": "Replicates the exact 'AGENDA' kicker over 'Table of Contents' shown in the user's provided reference screenshot (not separately confirmed as a standalone design choice)"
+      },
+      {
+        "rule": "tiny-text",
+        "value": "*",
+        "files": [
+          "alignment.html"
+        ],
+        "createdAt": "2026-12-06T05:34:36.032Z",
+        "reason": "Dense 38-row x 5-col ops dashboard table/legend replicating user's reference screenshot's exact density on a 1918px design canvas; shrinking the table to fit one slide is the explicit ask, not an oversight"
+      },
+      {
+        "rule": "undersized-ui-text",
+        "value": "*",
+        "files": [
+          "alignment.html"
+        ],
+        "createdAt": "2026-12-06T05:34:36.246Z",
+        "reason": "Same dense exec-summary table/legend labels as tiny-text above; inherent to matching the reference screenshot's data density, not separately confirmed by the user as a legibility tradeoff"
+      }
+    ]
+  }
+}

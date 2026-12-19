@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+/* screen-size independence: outside a frame, stop parsing this copy and show the deck in a frame that is laid out
+   at the design width (1918px) and scaled to fit, so every slide looks the same on any screen and in fullscreen */
+(function(){
+  if(window.top !== window.self || /[?&]inner\b/.test(location.search)) return;
+  document.write('<plaintext style="display:none">');
+  var DW = 1918, DH0 = 904;
+  function boot(){
+    document.title = 'Safety Performance Review — Alignment Meeting';
+    var st = document.createElement('style');
+    st.textContent = 'html,body{margin:0;height:100%;overflow:hidden;background:#0F2416}#stage{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:#0F2416}';
+    document.head.appendChild(st);
+    var f = document.createElement('iframe'); f.id = 'stage'; f.title = 'Safety Performance Review';
+    f.setAttribute('allow', 'autoplay; fullscreen'); f.setAttribute('allowfullscreen', '');
+    f.src = location.pathname.split('/').pop() + '?inner' + location.hash;
+    document.body.appendChild(f);
+    function fit(){
+      var W = innerWidth, H = innerHeight, k = Math.min(W / DW, H / DH0), LW = W / k, LH = Math.min(H / k, LW * 9 / 16);
+      f.style.width = LW + 'px'; f.style.height = LH + 'px';
+      f.style.transform = 'scale(' + k + ')'; f.style.left = '0px'; f.style.top = Math.round((H - LH * k) / 2) + 'px';
+    }
+    fit(); addEventListener('resize', fit);
+    f.addEventListener('load', function(){ f.focus(); });
+    addEventListener('keydown', function(e){ if(e.target === f) return; f.focus(); try{ f.contentWindow.postMessage({ deckKey:e.key }, '*'); }catch(_){} e.preventDefault(); });
+  }
+  if(document.body) boot(); else document.addEventListener('DOMContentLoaded', boot);
+})();
+</script>
+<script>
+/* inside the frame: accept keys forwarded by the scaling shell */
+addEventListener('message', function(e){ if(e.data && e.data.deckKey) document.dispatchEvent(new KeyboardEvent('keydown', { key:e.data.deckKey, bubbles:true })); });
+</script>
+<title>Safety Performance Review — Alignment Meeting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Red+Hat+Mono:wght@500;600&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --deep:#12301C; --deep-2:#1B4027; --lime:#86BC3E; --lime-soft:#BFE08C; --cream:#F5F4EE;
+    --forest:#3E6B22; /* darker green for text on light backgrounds — --lime fails AA contrast on --cream */
+    --ink:#17201A; --muted:#6B7568; --line:rgba(23,32,26,.14); --red:#CC2433;
+    --ease:cubic-bezier(.16,1,.3,1);
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ height:100%; }
+  body{
+    background:var(--deep); color:var(--ink); font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+    overflow:hidden; -webkit-font-smoothing:antialiased;
+  }
+  .mono{ font-family:'Red Hat Mono',ui-monospace,monospace; }
+  .teko{ font-family:'Teko',sans-serif; font-weight:600; letter-spacing:.01em; }
+
+  #deck{ position:relative; width:100vw; height:100vh; }
+  .slide{ position:absolute; inset:0; display:none; }
+  .slide.active{ display:block; }
+  .slide-inner{ width:100%; height:100%; position:relative; z-index:2; }
+
+  /* ---------- nav ---------- */
+  .navbtn{
+    position:fixed; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%;
+    border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.08); color:#fff; font-size:1.1rem;
+    cursor:pointer; z-index:30; display:flex; align-items:center; justify-content:center;
+    backdrop-filter:blur(6px); opacity:0; transition:opacity .2s;
+  }
+  #deck:hover .navbtn{ opacity:1; }
+  .navbtn:hover{ border-color:var(--lime); color:var(--lime); }
+  #prev{ left:20px; } #next{ right:20px; }
+  .deck-counter{
+    position:fixed; right:28px; bottom:18px; z-index:32;
+    font-family:'Red Hat Mono',monospace; font-size:11px; letter-spacing:.12em; color:rgba(255,255,255,.55);
+  }
+  :is(#slideToc) ~ .deck-counter, .slide.active[data-theme="light"] ~ .deck-counter{ color:var(--muted); }
+
+  /* ======================================================
+     COVER SLIDE
+  ====================================================== */
+  #slideCover .slide-inner{
+    background:
+      radial-gradient(60% 70% at 92% 8%, rgba(255,255,255,.05) 0%, transparent 60%),
+      radial-gradient(70% 60% at 14% 100%, rgba(134,188,62,.16) 0%, transparent 60%),
+      linear-gradient(135deg, var(--deep-2) 0%, var(--deep) 55%, #0E2415 100%);
+    padding:46px 56px 40px 56px;
+  }
+  #slideCover .slide-inner::before{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:7px; background:var(--lime);
+  }
+  #slideCover .slide-inner::after{
+    content:''; position:absolute; right:0; top:0; bottom:0; width:46%; pointer-events:none; opacity:.08;
+    background:
+      repeating-linear-gradient(115deg, transparent 0 46px, #fff 46px 48px);
+    mask-image:linear-gradient(90deg, transparent, #000 55%);
+  }
+  .cov-top{ display:flex; justify-content:space-between; align-items:flex-start; position:relative; z-index:2; }
+  .cov-logo{ background:#fff; border-radius:8px; padding:10px 16px; box-shadow:0 10px 24px rgba(0,0,0,.28); }
+  .cov-logo img{ height:22px; display:block; }
+  .cov-date{ color:#fff; font-size:.72rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; opacity:.85; }
+
+  .cov-mid{ position:relative; z-index:2; margin-top:9%; max-width:62%; }
+  .cov-pill{
+    display:inline-block; background:var(--lime); color:#0F2416; font-weight:800; font-size:.72rem;
+    letter-spacing:.08em; text-transform:uppercase; padding:8px 16px; border-radius:3px; margin-bottom:26px;
+  }
+  .cov-title{ color:#fff; font-weight:800; font-size:clamp(2.6rem,4.6vw,4.1rem); line-height:1.04; letter-spacing:-.01em; }
+  .cov-sub{ color:var(--lime-soft); font-weight:500; font-size:1.3rem; margin-top:22px; }
+
+  .cov-bottom{
+    position:absolute; left:56px; right:56px; bottom:40px; z-index:2;
+    display:flex; justify-content:space-between; align-items:flex-end;
+  }
+  .cov-thematic b{ display:block; color:#fff; font-weight:700; font-size:.82rem; margin-bottom:4px; }
+  .cov-thematic span{ color:var(--lime-soft); font-size:.95rem; }
+  .cov-badge{
+    background:var(--red); border-radius:14px; padding:12px 18px; color:#fff; text-align:left;
+    box-shadow:0 14px 30px rgba(0,0,0,.35); min-width:132px;
+  }
+  .cov-badge .row{ display:flex; align-items:center; gap:6px; font-weight:800; font-size:.86rem; letter-spacing:.01em; }
+  .cov-badge .row i{ font-style:normal; opacity:.85; }
+  .cov-badge .row + .row{ margin-top:2px; }
+
+  /* ======================================================
+     TABLE OF CONTENTS SLIDE
+  ====================================================== */
+  #slideToc .slide-inner{ background:var(--cream); display:flex; }
+  .toc-left{ width:64%; padding:64px 0 48px 64px; display:flex; flex-direction:column; }
+  .toc-right{ width:36%; position:relative; overflow:hidden; }
+  .toc-right img{ width:100%; height:100%; object-fit:cover; display:block; filter:saturate(.75); }
+  .toc-right::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(200deg, rgba(18,48,28,.1) 0%, rgba(18,48,28,.82) 100%);
+    mix-blend-mode:multiply;
+  }
+  .toc-right::before{
+    content:''; position:absolute; inset:0; z-index:1;
+    background:linear-gradient(120deg, rgba(18,48,28,.55), rgba(18,48,28,.1) 55%);
+  }
+
+  .toc-kicker{ color:var(--forest); font-weight:800; font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; }
+  .toc-h1{ font-weight:800; font-size:clamp(1.9rem,3.2vw,2.5rem); margin-top:10px; color:var(--ink); }
+
+  .toc-list{ margin-top:44px; border-top:1px solid var(--line); }
+  .toc-row{
+    display:flex; align-items:center; gap:22px; padding:22px 24px 22px 0; border-bottom:1px solid var(--line);
+  }
+  .toc-num{ font-family:'Red Hat Mono',monospace; font-weight:600; font-size:1.3rem; color:#C7CCC3; width:46px; }
+  .toc-row.on .toc-num{ color:var(--forest); font-weight:700; }
+  .toc-title{ font-weight:700; font-size:1.15rem; color:var(--ink); flex:1; }
+  .toc-tag{
+    background:var(--lime); color:#123018; font-weight:800; font-size:.66rem; letter-spacing:.08em;
+    text-transform:uppercase; padding:6px 12px; border-radius:3px;
+  }
+
+  .toc-footer{ margin-top:auto; color:var(--muted); font-size:.78rem; }
+  .toc-footer b{ color:var(--ink); }
+
+  /* ======================================================
+     SECTION-BREAK PLACEHOLDER SLIDES
+  ====================================================== */
+  .sec-slide .slide-inner{
+    background:linear-gradient(135deg, var(--deep-2) 0%, var(--deep) 60%, #0E2415 100%);
+    display:flex; flex-direction:column; justify-content:center; padding:0 90px;
+  }
+  .sec-num{ color:var(--lime); font-family:'Red Hat Mono',monospace; font-weight:600; font-size:1.3rem; }
+  .sec-title{ color:#fff; font-weight:800; font-size:clamp(2.2rem,4vw,3.4rem); margin-top:14px; max-width:70%; }
+  .sec-note{ color:var(--lime-soft); margin-top:22px; font-size:1rem; max-width:48ch; }
+
+  /* ======================================================
+     EXECUTIVE SUMMARY SLIDE
+  ====================================================== */
+  #slideExec .slide-inner{ padding:18px 24px; display:flex; flex-direction:column; background:#EFEEE7; }
+  #slideExec .exec-bg{
+    position:absolute; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(55% 45% at 88% 2%, rgba(134,188,62,.12) 0%, transparent 62%),
+      radial-gradient(48% 40% at 6% 100%, rgba(27,64,39,.10) 0%, transparent 60%),
+      repeating-radial-gradient(circle at 80% 15%, transparent 0 34px, rgba(27,64,39,.05) 34px 35px, transparent 35px 68px);
+  }
+  .exec-header{
+    position:relative; z-index:2; background:#fff; border-radius:10px; padding:12px 22px;
+    box-shadow:0 6px 18px rgba(20,30,20,.08); display:flex; justify-content:space-between; gap:22px; flex-shrink:0;
+  }
+  .exec-head-left{ display:flex; gap:14px; align-items:flex-start; min-width:0; }
+  .exec-head-left img{ height:28px; margin-top:4px; }
+  .exec-titles .ttl{ font-weight:800; font-size:1.3rem; color:var(--forest); }
+  .exec-titles .ttl b{ color:var(--ink); font-weight:800; margin-left:4px; }
+  .exec-stmt{ font-weight:700; font-size:.78rem; line-height:1.35; margin-top:6px; max-width:74ch; color:var(--ink); }
+  .exec-head-right{ display:flex; align-items:center; gap:12px; flex-shrink:0; }
+  .exec-sbsu{ font-weight:800; font-size:.68rem; color:var(--forest); text-align:right; line-height:1.3; white-space:nowrap; }
+  .exec-badge{
+    background:var(--red); color:#fff; font-weight:800; font-size:.6rem; line-height:1.3; text-align:center;
+    border-radius:8px; padding:8px 12px; white-space:nowrap;
+  }
+
+  .exec-body{ position:relative; z-index:2; display:flex; gap:14px; margin-top:12px; flex:1; min-height:0; }
+
+  .exec-left{
+    width:27%; background:#fff; border-radius:10px; padding:18px 18px; box-shadow:0 6px 18px rgba(20,30,20,.06);
+    font-size:.64rem; line-height:1.45; overflow:auto;
+  }
+  .exec-sec{ padding:8px 10px; border-radius:7px; }
+  .exec-sec.shade{ background:#F0F0EC; }
+  .exec-sec + .exec-sec{ margin-top:10px; }
+  .exec-sec h3{ font-weight:800; font-size:.72rem; margin-bottom:6px; color:var(--ink); }
+  .exec-sec ul{ list-style:none; }
+  .exec-sec li{ position:relative; padding-left:12px; margin-bottom:5px; }
+  .exec-sec li::before{ content:'\2022'; position:absolute; left:0; color:var(--forest); font-weight:800; }
+  .exec-sec li b{ font-weight:800; }
+
+  .exec-right{
+    flex:1; min-width:0; background:#fff; border-radius:10px; overflow:hidden;
+    box-shadow:0 6px 18px rgba(20,30,20,.06); display:flex; flex-direction:column;
+  }
+  .exec-right-head{
+    background:linear-gradient(180deg,#224B2D,var(--deep-2)); color:#fff; font-weight:800; font-size:.74rem;
+    text-align:center; padding:6px; flex-shrink:0;
+  }
+  .gap-wrap{ flex:1; overflow:auto; scrollbar-width:thin; scrollbar-color:rgba(27,64,39,.28) transparent; }
+  .gap-wrap::-webkit-scrollbar{ width:6px; }
+  .gap-wrap::-webkit-scrollbar-track{ background:transparent; }
+  .gap-wrap::-webkit-scrollbar-thumb{ background:rgba(27,64,39,.28); border-radius:3px; }
+  table.gap-table{ width:100%; border-collapse:collapse; font-size:.6rem; line-height:1.15; }
+  .gap-table thead th{
+    position:sticky; top:0; background:#E7E9E1; font-weight:800; text-align:left; padding:5px 8px;
+    border-bottom:1px solid var(--line); z-index:1;
+  }
+  .gap-table thead th.num{ text-align:right; }
+  .gap-table td{ padding:2.5px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .gap-table td.site{ font-weight:800; background:#F5F6F1; white-space:nowrap; }
+  .gap-table tr.band td:not(.site){ background:#FAFAF6; }
+  .gap-table tr.recur td{ background:#FBE4E3; }
+  .gap-sq{ display:inline-block; width:6px; height:6px; margin-right:4px; background:#1D4ED8; border-radius:1px; }
+  .sap-tag{ color:#1D4ED8; font-weight:700; }
+  .gp-code{ font-weight:700; color:#1D4ED8; white-space:nowrap; }
+  .risk-num{ font-weight:800; color:#17324A; text-align:right; display:block; }
+
+  .exec-legend{
+    display:flex; justify-content:space-between; align-items:center; gap:16px; padding:5px 10px; font-size:.6rem;
+    color:var(--muted); border-top:1px solid var(--line); flex-shrink:0;
+  }
+  .legend-sw{ display:flex; gap:12px; flex-shrink:0; }
+  .legend-sw span{ display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+  .legend-sw i{ width:7px; height:7px; display:inline-block; border-radius:1px; }
+
+  /* ======================================================
+     WEEKLY OVERVIEW — SAFETY DASHBOARD SLIDE
+  ====================================================== */
+  #slideDash .slide-inner{ padding:14px 18px; background:#EFEEE7; display:flex; flex-direction:column; }
+  .dash-grid{ display:grid; grid-template-columns:35% 46% 19%; grid-template-rows:auto 1fr; gap:8px; flex:1; min-height:0; }
+
+  /* --- left: 3 metric cards + legend below --- */
+  .metrics-col{ grid-column:1; grid-row:1; display:flex; flex-direction:column; gap:6px; min-height:0; }
+  .metric-block{
+    display:flex; background:#fff; border-radius:12px; overflow:hidden;
+    border:1px solid rgba(20,26,34,.07); box-shadow:0 10px 24px rgba(20,30,20,.08);
+  }
+  .metric-card{
+    width:64px; flex-shrink:0; color:#fff; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; text-align:center; padding:8px 4px; gap:3px;
+  }
+  .metric-card .t{ font-family:'Teko',sans-serif; font-weight:600; font-size:1rem; letter-spacing:.01em; line-height:1.05; }
+  .metric-card .lw{ font-size:.46rem; font-weight:700; line-height:1.3; opacity:.92; }
+  .metric-card .lw b.teko{ font-size:1.05rem; font-weight:600; letter-spacing:0; vertical-align:middle; }
+  .metric-card .arrow-badge{
+    width:19px; height:19px; border-radius:50%; background:var(--red); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:.6rem; margin-top:2px;
+    box-shadow:0 0 0 4px rgba(204,36,51,.22);
+  }
+  .metric-rows{ flex:1; display:flex; flex-direction:column; min-width:0; }
+  .metric-row{ flex:1; display:flex; border-top:1px solid var(--line); min-height:0; }
+  .metric-row:first-child{ border-top:none; }
+  .metric-row .m-label{
+    writing-mode:vertical-rl; transform:rotate(180deg); font-size:.46rem; font-weight:800; letter-spacing:.02em;
+    padding:4px 2px; background:#F0F0EC; display:flex; align-items:center; justify-content:center; flex-shrink:0; width:14px;
+  }
+  .metric-row .m-compare{ width:42%; font-size:.48rem; padding:3px 6px; border-right:1px solid var(--line); line-height:1.3; }
+  .metric-row .m-compare .pct{
+    display:inline-block; font-weight:800; color:#fff; background:var(--forest); border-radius:3px; padding:0 4px; font-size:.44rem;
+  }
+  .metric-row .m-weeks{ flex:1; display:flex; font-size:.42rem; font-weight:700; }
+  .metric-row .m-weeks .wk{ flex:1; text-align:center; padding:2px 1px; border-right:1px dashed var(--line); }
+  .metric-row .m-weeks .wk:last-child{ border-right:none; }
+  .metric-row .m-weeks .wk i{ display:block; font-style:normal; color:var(--red); }
+  .metric-row .m-weeks .wk i.dn{ color:#2E8FD6; }
+
+  .legend2{
+    grid-column:1; grid-row:2; background:#fff; border-radius:12px; padding:10px 14px; font-size:.5rem; overflow:auto;
+    border:1px solid rgba(20,26,34,.07); box-shadow:0 10px 24px rgba(20,30,20,.07);
+  }
+  .legend2 h3{ font-weight:800; margin-bottom:6px; font-size:.6rem; }
+  .legend2-row{ display:flex; gap:12px; margin-bottom:5px; flex-wrap:wrap; }
+  .legend2-row span{ display:inline-flex; align-items:center; gap:4px; }
+  .legend2-row i{ width:8px; height:8px; display:inline-block; border-radius:2px; }
+
+  /* --- middle: header + incident highlight + rfid/loss row --- */
+  .right-main{ grid-column:2; grid-row:1 / -1; display:flex; flex-direction:column; gap:7px; min-height:0; }
+  .dash-header{
+    background:#fff; border-radius:12px; padding:10px 18px; flex-shrink:0;
+    border:1px solid rgba(20,26,34,.07); box-shadow:0 10px 24px rgba(20,30,20,.08);
+  }
+  .dash-pills{ display:flex; gap:6px; align-items:center; }
+  .dash-pill{ padding:3px 10px; border-radius:4px; font-weight:800; font-size:.62rem; color:#fff; box-shadow:0 2px 6px rgba(20,26,34,.18); }
+  .dash-pill.dark{ background:#1B2430; }
+  .dash-pill.green{ background:var(--deep-2); }
+  .dash-headline{ color:var(--red); font-weight:800; font-size:.68rem; margin-top:5px; line-height:1.3; }
+
+  .incident-panel{
+    background:#fff; border-radius:12px; overflow:hidden; flex:1.3; min-height:0; display:flex; flex-direction:column;
+    border:1px solid rgba(20,26,34,.07); box-shadow:0 10px 24px rgba(20,30,20,.08);
+  }
+  .incident-panel-head{
+    background:linear-gradient(180deg,#224B2D,var(--deep-2)); color:#fff; font-weight:800; text-align:center;
+    padding:5px; font-size:.64rem; flex-shrink:0;
+  }
+  .incident-rows{ flex:1; overflow:auto; font-size:.5rem; padding:6px; display:flex; flex-direction:column; gap:6px; }
+  table.incident-table{ width:100%; border-collapse:collapse; }
+  .incident-table td{ border:1px solid var(--line); padding:3px 7px; vertical-align:top; line-height:1.3; }
+  .incident-table tr.meta td{ font-weight:800; text-align:center; background:#F7F7F3; }
+  .incident-table td.label{ font-weight:800; background:#F0F0EC; width:68px; }
+  .incident-table ul{ list-style:none; }
+  .incident-table li{ position:relative; padding-left:9px; margin-bottom:2px; }
+  .incident-table li::before{ content:'\2022'; position:absolute; left:0; }
+  .pill{
+    display:inline-block; padding:2px 9px; border-radius:4px; font-weight:800; color:#fff; font-size:.52rem;
+    box-shadow:0 2px 6px rgba(20,26,34,.18);
+  }
+  .pill.fire{ background:#2E8FD6; } .pill.firstaid{ background:#E0527A; }
+  .pill.nonhipo{ background:var(--deep-2); } .pill.hiponongr{ background:#E8B23A; color:#3a2d00; }
+  .pill.propdamage{ background:#E8B23A; color:#3a2d00; } .pill.nearmiss{ background:#8C8C8C; }
+
+  .bottom-two{ display:flex; gap:7px; flex:1; min-height:0; }
+  .rfid-panel, .loss-panel{
+    flex:1; background:#fff; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; min-height:0;
+    border:1px solid rgba(20,26,34,.07); box-shadow:0 10px 24px rgba(20,30,20,.08);
+  }
+  .dash-panel-head{
+    background:linear-gradient(180deg,#224B2D,var(--deep-2)); color:#fff; font-weight:800; text-align:center;
+    padding:4px; font-size:.56rem; flex-shrink:0;
+  }
+
+  .rfid-body{ flex:1; padding:6px 10px; font-size:.48rem; display:flex; flex-direction:column; gap:6px; justify-content:center; }
+  .rfid-row{ display:flex; align-items:center; gap:6px; }
+  .rfid-row .lbl{ width:40px; font-weight:800; flex-shrink:0; }
+  .rfid-bars{ flex:1; display:flex; align-items:flex-end; gap:5px; height:30px; }
+  .rfid-bars .bar{
+    flex:1; background:#E8C23A; border-radius:2px 2px 0 0; position:relative; display:flex;
+    align-items:flex-start; justify-content:center; font-size:.4rem; font-weight:800; padding-top:1px; color:#5A4A1A;
+  }
+  .rfid-row.pengawas .bar{ background:#8DC63F; color:#2b4a16; }
+  .rfid-delta{ font-weight:800; color:var(--forest); font-size:.46rem; flex-shrink:0; width:28px; text-align:right; }
+  .rfid-axis{ display:flex; gap:5px; font-size:.42rem; font-weight:700; color:var(--muted); padding-left:46px; }
+  .rfid-axis span{ flex:1; text-align:center; }
+
+  .loss-body{ flex:1; padding:5px 10px; font-size:.46rem; display:flex; flex-direction:column; gap:4px; overflow:auto; }
+  .loss-top{ display:flex; text-align:center; border-bottom:1px dashed var(--line); padding-bottom:4px; }
+  .loss-top div{ flex:1; }
+  .loss-top .lbl{ font-weight:700; color:var(--muted); font-size:.42rem; }
+  .loss-top .big{ font-family:'Teko',sans-serif; font-weight:600; font-size:1rem; color:var(--deep-2); line-height:1.1; }
+  .loss-cost b{ color:var(--forest); }
+  .loss-reco-head{ background:#F3D463; font-weight:800; text-align:center; padding:2px; border-radius:3px; color:#3a2d00; }
+  .loss-reco-bars{ display:flex; gap:10px; align-items:flex-end; height:26px; margin-top:2px; }
+  .loss-reco-bars .bar{
+    width:18px; background:var(--deep-2); border-radius:2px 2px 0 0; position:relative;
+    color:#fff; font-size:.4rem; font-weight:800; text-align:center; display:flex; align-items:flex-start; justify-content:center; padding-top:1px;
+  }
+  .loss-reco-bars .bar.total{ background:#C9CCC4; color:var(--ink); }
+  .loss-oct{ display:flex; justify-content:space-around; font-size:.44rem; font-weight:700; }
+
+  /* --- right: executive summary A-E --- */
+  .exec2-col{
+    grid-column:3; grid-row:1 / -1; background:#fff; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; min-height:0;
+    border:1px solid rgba(20,26,34,.07); box-shadow:0 10px 24px rgba(20,30,20,.08);
+  }
+  .exec2-head{ font-weight:800; padding:8px 12px; border-bottom:1px solid var(--line); font-size:.62rem; flex-shrink:0; }
+  .exec2-list{ flex:1; overflow:auto; padding:8px 10px; font-size:.48rem; line-height:1.35; }
+  .exec2-row{ display:flex; gap:7px; margin-bottom:10px; }
+  .exec2-letter{
+    width:15px; height:15px; border-radius:4px; background:var(--forest); color:#fff; font-weight:800;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:.5rem; margin-top:1px;
+  }
+  .exec2-row ul{ list-style:none; }
+  .exec2-row li{ position:relative; padding-left:9px; margin-bottom:2px; }
+  .exec2-row li::before{ content:'\2022'; position:absolute; left:0; }
+</style>
+</head>
+<body>
+
+<div id="deck">
+
+  <!-- 01 — Cover -->
+  <section class="slide active" id="slideCover" data-section="Cover">
+    <div class="slide-inner">
+      <div class="cov-top">
+        <div class="cov-logo"><img src="logo/bc-cut.png" alt="Berau Coal"></div>
+        <div class="cov-date">Week 48 &middot; 2026</div>
+      </div>
+      <div class="cov-mid">
+        <span class="cov-pill">Alignment Meeting | Review Week 47 Tahun 2026</span>
+        <h1 class="cov-title">Safety Performance<br>Review</h1>
+        <p class="cov-sub">PT Berau Coal</p>
+      </div>
+      <div class="cov-bottom">
+        <div class="cov-thematic">
+          <b>Thematic Review:</b>
+          <span>Evaluasi Risk Intervention Center</span>
+        </div>
+        <div class="cov-badge">
+          <div class="row"><i>#</i>Siaga</div>
+          <div class="row"><i>#</i>Saling</div>
+          <div class="row"><i>#</i>Menjaga</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 — Table of Contents -->
+  <section class="slide" id="slideToc" data-theme="light" data-section="Agenda">
+    <div class="slide-inner">
+      <div class="toc-left">
+        <div class="toc-kicker">Agenda</div>
+        <h2 class="toc-h1">Table of Contents</h2>
+        <div class="toc-list">
+          <div class="toc-row on">
+            <span class="toc-num">01.</span>
+            <span class="toc-title">Weekly Performance &ndash; Week 48 2026</span>
+          </div>
+          <div class="toc-row on">
+            <span class="toc-num">02.</span>
+            <span class="toc-title">Evaluasi Risk Intervention Center</span>
+            <span class="toc-tag">Thematic</span>
+          </div>
+        </div>
+        <div class="toc-footer">Alignment Meeting &middot; <b>PT Berau Coal</b></div>
+      </div>
+      <div class="toc-right"><img src="mom/cover.jpeg" alt=""></div>
+    </div>
+  </section>
+
+  <!-- 03 — Section placeholder: Weekly Performance -->
+  <section class="slide sec-slide" id="slideSec1" data-section="01 Weekly Performance">
+    <div class="slide-inner">
+      <div class="sec-num">01</div>
+      <h2 class="sec-title">Weekly Performance &ndash; Week 48 2026</h2>
+      <p class="sec-note">Placeholder &mdash; isi dengan data KPI, tren insiden, dan performa mingguan. Kirim angka/chart yang ingin ditampilkan untuk dilengkapi.</p>
+    </div>
+  </section>
+
+  <!-- 03b — Weekly Overview: Safety Dashboard -->
+  <section class="slide" id="slideDash" data-theme="light" data-section="01 Weekly Overview">
+    <div class="slide-inner">
+      <div class="dash-grid">
+
+        <!-- metric cards -->
+        <div class="metrics-col">
+          <div class="metric-block" style="flex:2">
+            <div class="metric-card" style="background:#6B6140">
+              <div class="t">Incident</div>
+              <div class="lw">L4W : 2.5 &rarr; LW : <b class="teko">5</b></div>
+              <div class="arrow-badge">&#8599;</div>
+            </div>
+            <div class="metric-rows">
+              <div class="metric-row">
+                <div class="m-label">Incident / Week</div>
+                <div class="m-compare">2023: 2.36 | 2024: 3.50<br>2.60 &rarr; 2.50 <span class="pct">-4%</span></div>
+                <div class="m-weeks">
+                  <div class="wk">1.00<i>&uarr;</i></div><div class="wk">2.00<i>&uarr;</i></div>
+                  <div class="wk">2.00<i class="dn">&darr;</i></div><div class="wk">2.00<i>&uarr;</i></div>
+                </div>
+              </div>
+              <div class="metric-row">
+                <div class="m-label">HIPO / Week</div>
+                <div class="m-compare">HIPO -14% (GR -23%, Non GR -11%)<br>0.91 &rarr; 0.83 <span class="pct">-4%</span></div>
+                <div class="m-weeks">
+                  <div class="wk">0.25<i class="dn">&darr;</i></div><div class="wk">0.75<i>&uarr;</i></div>
+                  <div class="wk">1.75<i>&uarr;</i></div><div class="wk">3.00<i>&uarr;</i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-block" style="flex:2">
+            <div class="metric-card" style="background:#1B2A4A">
+              <div class="t">Accident</div>
+              <div class="lw">L4W : 1.25 &rarr; LW : <b class="teko">3</b></div>
+              <div class="arrow-badge">&#8599;</div>
+            </div>
+            <div class="metric-rows">
+              <div class="metric-row">
+                <div class="m-label">Accident / Week</div>
+                <div class="m-compare">2023: 1.09 | 2024: 1.38<br>1.04 &rarr; 1.29 <span class="pct">+24%</span></div>
+                <div class="m-weeks">
+                  <div class="wk">0.25<i class="dn">&darr;</i></div><div class="wk">0.00<i class="dn">&darr;</i></div>
+                  <div class="wk">0.00<i class="dn">&darr;</i></div><div class="wk">1.00<i>&uarr;</i></div>
+                </div>
+              </div>
+              <div class="metric-row">
+                <div class="m-label">HIPO / Week</div>
+                <div class="m-compare">HIPO +0% (GR -13%, Non GR +3%)<br>0.64 &rarr; 0.69 <span class="pct">=</span></div>
+                <div class="m-weeks">
+                  <div class="wk">0.50<i>&uarr;</i></div><div class="wk">1.00<i>&uarr;</i></div>
+                  <div class="wk">0.00<i class="dn">&darr;</i></div><div class="wk">2.00<i>&uarr;</i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metric-block" style="flex:3">
+            <div class="metric-card" style="background:#9C4716">
+              <div class="t">Incident<br>Rates</div>
+              <div class="lw">L4W : 3.38 &rarr; LW : <b class="teko">5.64</b></div>
+              <div class="arrow-badge">&#8599;</div>
+            </div>
+            <div class="metric-rows">
+              <div class="metric-row">
+                <div class="m-label">IFR</div>
+                <div class="m-compare">2023: 2.09 | 2024: 3.17<br>2.57 &rarr; 2.74 <span class="pct">+7%</span></div>
+                <div class="m-weeks">
+                  <div class="wk">3.38<i>&uarr;</i></div><div class="wk">4.51<i>&uarr;</i></div>
+                  <div class="wk">0.00<i class="dn">&darr;</i></div><div class="wk">5.64<i>&uarr;</i></div>
+                </div>
+              </div>
+              <div class="metric-row">
+                <div class="m-label">AFR</div>
+                <div class="m-compare">2023: 0.97 | 2024: 1.25<br>1.03 &rarr; 1.43 <span class="pct">+39%</span></div>
+                <div class="m-weeks">
+                  <div class="wk">1.41<i>&uarr;</i></div><div class="wk">1.13<i class="dn">&darr;</i></div>
+                  <div class="wk">0.00<i class="dn">&darr;</i></div><div class="wk">1.13<i>&uarr;</i></div>
+                </div>
+              </div>
+              <div class="metric-row">
+                <div class="m-label">LTIFR</div>
+                <div class="m-compare">2023: 0.00 &rarr; 2024: 0.07<span class="pct">=</span></div>
+                <div class="m-weeks">
+                  <div class="wk">0.00</div><div class="wk">0.00</div><div class="wk">0.00</div><div class="wk">0.00</div>
+                </div>
+              </div>
+              <div class="metric-row">
+                <div class="m-label">LTISR</div>
+                <div class="m-compare">2023: 0.00 &rarr; 2024: 100.29<span class="pct">=</span></div>
+                <div class="m-weeks">
+                  <div class="wk">0.00</div><div class="wk">0.00</div><div class="wk">0.00</div><div class="wk">0.00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- left-bottom: legend -->
+        <div class="legend2">
+          <h3>Legend</h3>
+          <div class="legend2-row">
+            <span><i style="background:#E2792A"></i>Accident</span>
+            <span><i style="background:#8C8C8C"></i>Nearmiss</span>
+          </div>
+          <div class="legend2-row">
+            <span><i style="background:#CC2433"></i>HIPO GR</span>
+            <span><i style="background:#E8B23A"></i>HIPO NON GR</span>
+            <span><i style="background:#1B4027"></i>NON HIPO</span>
+          </div>
+          <div class="legend2-row">
+            <span><i style="background:#CC2433"></i>Injury</span>
+            <span><i style="background:#2E8FD6"></i>Fire Case</span>
+            <span><i style="background:#E8B23A"></i>Property Damage</span>
+          </div>
+        </div>
+
+        <div class="right-main">
+          <div class="dash-header">
+            <div class="dash-pills">
+              <span class="dash-pill dark">Weekly Overview</span>
+              <span class="dash-pill green">Safety Dashboard Week 48 Tahun 2026</span>
+            </div>
+            <p class="dash-headline">Pada Week 48 terdapat 2 Incident, terdapat indikasi kelemahan implementasi prosedur kerja, pemenuhan standar kelayakan peralatan.</p>
+          </div>
+
+          <div class="incident-panel">
+            <div class="incident-panel-head">Incident Highlight &ndash; Week 48 Tahun 2026</div>
+            <div class="incident-rows">
+              <table class="incident-table">
+                <tr class="meta">
+                  <td>24 Nov 2026<br>08:22 WITA &middot; Shift 1</td>
+                  <td><span class="pill propdamage">Property Damage</span></td>
+                  <td>HO &middot; BC</td>
+                  <td><span class="pill nonhipo">NON HIPO</span></td>
+                </tr>
+                <tr><td class="label">Kronologi</td><td colspan="3">Terdapat letupan Schneider Easy UPS 3M di ruang UPS HO BC yang mengakibatkan blackout listrik dan jaringan.</td></tr>
+                <tr>
+                  <td class="label">Rootcause</td>
+                  <td colspan="3"><ul>
+                    <li>Aktivasi Fire Suppression System memicu fogging pada ruang UPS yang belum teridentifikasi sebagai zona no-fogging</li>
+                    <li>Belum tersedia wiring diagram pada ruang UPS</li>
+                  </ul></td>
+                </tr>
+                <tr>
+                  <td class="label">Tindakan Perbaikan</td>
+                  <td colspan="3"><ul>
+                    <li>Menutup gap pada ruang UPS dan melengkapi wiring diagram</li>
+                    <li>Studi kompatibilitas media FSS terhadap ruang UPS, standarisasi &amp; training operasional UPS</li>
+                  </ul></td>
+                </tr>
+                <tr class="meta">
+                  <td>27 Nov 2026<br>16:20 WITA &middot; Shift 1</td>
+                  <td><span class="pill nearmiss">Nearmiss</span></td>
+                  <td>BMO 2 &middot; PAMA</td>
+                  <td><span class="pill nonhipo">NON HIPO</span></td>
+                </tr>
+                <tr><td class="label">Kronologi</td><td colspan="3">Unit WT-3886 amblas di Simpang Panarukan <i>(On going investigation)</i>.</td></tr>
+                <tr>
+                  <td class="label">Rootcause</td>
+                  <td colspan="3"><ul>
+                    <li>WT-3886 mengikuti bekas jalur Dozer lama terlalu dekat bahu jalan (spoil pasca hujan)</li>
+                    <li>Rute WT belum terdaftar pada aktivitas kerja DOP</li>
+                  </ul></td>
+                </tr>
+                <tr>
+                  <td class="label">Tindakan Perbaikan</td>
+                  <td colspan="3"><ul>
+                    <li>FGD &amp; briefing operator terkait kondisi musim hujan, pemasangan banner safety campaign</li>
+                    <li>Pembuatan Bank Spoil, mendaftarkan rute WT pada DOP per area kerja HRM</li>
+                  </ul></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="bottom-two">
+            <div class="rfid-panel">
+              <div class="dash-panel-head">RFID Pengawas dan Pekerja Last 4 Weeks</div>
+              <div class="rfid-body">
+                <div class="rfid-row">
+                  <div class="lbl">Pekerja</div>
+                  <div class="rfid-bars">
+                    <div class="bar" style="height:70%">10.815</div><div class="bar" style="height:76%">10.907</div>
+                    <div class="bar" style="height:86%">11.051</div><div class="bar" style="height:92%">11.096</div>
+                  </div>
+                  <div class="rfid-delta">+0,4%</div>
+                </div>
+                <div class="rfid-row pengawas">
+                  <div class="lbl">Pengawas</div>
+                  <div class="rfid-bars">
+                    <div class="bar" style="height:60%">3.619</div><div class="bar" style="height:56%">3.572</div>
+                    <div class="bar" style="height:55%">3.562</div><div class="bar" style="height:62%">3.640</div>
+                  </div>
+                  <div class="rfid-delta">+2,2%</div>
+                </div>
+                <div class="rfid-axis"><span>W45 '26</span><span>W46 '26</span><span>W47 '26</span><span>W48 '26</span></div>
+              </div>
+            </div>
+
+            <div class="loss-panel">
+              <div class="dash-panel-head">Loss Rate</div>
+              <div class="loss-body">
+                <div class="loss-top">
+                  <div><div class="lbl">AVG 2025</div><div class="big">253.93</div></div>
+                  <div><div class="lbl">AVG YTD'26</div><div class="big">518.56</div></div>
+                  <div><div class="lbl">Last Week</div><div class="big">TBU</div></div>
+                </div>
+                <div class="loss-cost">Actual Lost Cost 2026 : <b>IDR 23.000.248.262</b> &middot; LR 2024 : 225.19</div>
+                <div class="loss-reco-head">Tindak Lanjut Rekomendasi Insiden 2026</div>
+                <div style="font-size:.4rem; text-align:center; color:var(--muted)">Based on Data Berinvestigasi</div>
+                <div class="loss-reco-bars">
+                  <div class="bar" style="height:70%">1.209</div>
+                  <div class="bar total" style="height:72%">1.216</div>
+                </div>
+                <div class="loss-oct"><span>7<br>Open</span><span>&mdash;<br>Closed</span><span>1.216<br>Total</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- right: executive summary A-E -->
+        <div class="exec2-col">
+          <div class="exec2-head">Executive Summary &ndash; Week 48 - 2026</div>
+          <div class="exec2-list">
+            <div class="exec2-row"><div class="exec2-letter">A</div><div>Rata-rata frekuensi incident pada Last Week Meningkat dibandingkan rata-rata frekuensi incident L4W: 2.5 Incident vs 5 Incident</div></div>
+            <div class="exec2-row"><div class="exec2-letter">B</div><div>Terdapat 1 First Aid, 1 Fire Case, 1 Property Damage pada Week 48 2026</div></div>
+            <div class="exec2-row"><div class="exec2-letter">C</div><ul>
+              <li>LTIFR: YTD 2026 0.07 (LTIFR 2025: 0.00)</li>
+              <li>LTISR: YTD 2026 100.29 (LTISR 2025: 0.00)</li>
+              <li>AFR: YTD 2026 1.43 (AFR 2025: 1.03)</li>
+              <li>IFR: YTD 2026 2.74 (IFR 2025: 2.57)</li>
+            </ul></div>
+            <div class="exec2-row"><div class="exec2-letter">D</div><div>Lost Rate 2026 : 518.56 (AVG 2025: 253.93)</div></div>
+            <div class="exec2-row"><div class="exec2-letter">E</div><div>Terdapat 7 Rekomendasi Perbaikan Hasil Investigasi dengan status Belum Closed dari 1216 Rekomendasi Insiden pada Insiden Tahun 2026</div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 — Executive Summary (Weekly Performance) -->
+  <section class="slide" id="slideExec" data-theme="light" data-section="01 Executive Summary">
+    <div class="slide-inner">
+      <div class="exec-bg" aria-hidden="true"></div>
+      <div class="exec-header">
+        <div class="exec-head-left">
+          <img src="logo/bc-cut.png" alt="Berau Coal">
+          <div class="exec-titles">
+            <div class="ttl">Executive Summary <b>| Week 48 Tahun 2026</b></div>
+            <p class="exec-stmt">Kenaikan insiden W48 menjadi 5 kasus menunjukkan pengendalian risiko operasional belum konsisten; serta gap leading indicator yang memerlukan penguatan efektivitas pengawasan dan kontrol operasional.</p>
+          </div>
+        </div>
+        <div class="exec-head-right">
+          <div class="exec-sbsu">#SayaBerani<br>SpeakUp</div>
+          <div class="exec-badge">#Siaga Saling<br>Menjaga</div>
+        </div>
+      </div>
+
+      <div class="exec-body">
+        <div class="exec-left">
+          <div class="exec-sec shade">
+            <h3>1. Lagging Performance</h3>
+            <ul>
+              <li>5 Incident di Week 48 (1 First Aid, 1 Fire Case, 1 Property Damage &amp; 2 Nearmiss)</li>
+              <li>Incident meningkat dari W47 (3 &rarr; 5), dan berada di atas rata-rata L4W (2,5). Accident W48 berada di atas rata-rata L4W (1,25).</li>
+              <li>Terdapat 4 Pelanggaran Golden Rules terkait dengan Penggunaan HP &amp; Earphone saat mengoperasikan unit dan Tidak menggunakan pelampung saat bekerja dekat air.</li>
+            </ul>
+          </div>
+          <div class="exec-sec shade">
+            <h3>2. Risk Matrix</h3>
+            <ul>
+              <li>Dari baseline risiko HIRA, sebanyak 82% telah teridentifikasi melalui SAP, terdiri dari 707 risiko terkontrol dan 416 masih memiliki gap; sementara 249 risiko (18%) belum teridentifikasi.</li>
+              <li>Open risk tertinggi terdapat di BMO3 (400), BMO1 (364), dan SMO (350). BMO3 memiliki tingkat identifikasi SAP terendah (55%), sehingga diperlukan penguatan tindak lanjut temuan berulang, validasi HIRA&ndash;SAP, dan verifikasi efektivitas kontrol di lapangan.</li>
+            </ul>
+          </div>
+          <div class="exec-sec">
+            <h3>3. Leading Performance &ndash; Week 48 2026</h3>
+            <ul>
+              <li><b>Leadership</b> &mdash; SAP/TBC dan coverage harian belum konsisten pada seluruh site; gap pengawasan PJA tetap ditemukan.</li>
+              <li><b>People</b> &mdash; Pelanggaran GR, ketidakpatuhan FTW, dan tindak lanjut kelayakan kerja masih menjadi perhatian.</li>
+              <li><b>Process</b> &mdash; Road standard belum optimal lintas site; pastikan kontrol pekerjaan berisiko berjalan.</li>
+              <li><b>Technology</b> &mdash; Pengawasan berjarak, penggunaan SAP post-event dan respons DMS tepat waktu belum merata.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="exec-right">
+          <div class="exec-right-head">Highlight Gap Week 48 2026 per Site</div>
+          <div class="gap-wrap">
+            <table class="gap-table">
+              <thead>
+                <tr>
+                  <th>Site</th><th>Group Aktivitas</th><th>Highlight Gap W48 x Mitra</th><th>Gap Profile</th><th class="num">Unidentified Risk</th>
+                </tr>
+              </thead>
+              <tbody id="gapTbody"></tbody>
+            </table>
+          </div>
+          <div class="exec-legend">
+            <span>BS: Blindspot | OD: Overdue | MTTD: Mean Time to Detect | MTTR: Mean Time to Repair &middot; SAP: Banned BeArC | GT: Golden Time Emergency</span>
+            <span class="legend-sw">
+              <span><i style="background:#CC2433"></i>Gap berulang &ge;3/4 minggu</span>
+              <span><i style="background:#E08A2A"></i>berulang Last 2 Weeks</span>
+              <span><i style="background:#1D4ED8"></i>Gap W48</span>
+              <span><i style="background:#555"></i>Risiko belum teridentifikasi</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04b — Section placeholder: Evaluasi RIC -->
+  <section class="slide sec-slide" id="slideSec2" data-section="02 Evaluasi RIC">
+    <div class="slide-inner">
+      <div class="sec-num">02</div>
+      <h2 class="sec-title">Evaluasi Risk Intervention Center</h2>
+      <p class="sec-note">Placeholder &mdash; isi dengan temuan, evaluasi, dan rekomendasi RIC. Kirim konten yang ingin ditampilkan untuk dilengkapi.</p>
+    </div>
+  </section>
+
+</div>
+
+<button class="navbtn" id="prev" aria-label="Previous">&#8592;</button>
+<button class="navbtn" id="next" aria-label="Next">&#8594;</button>
+<div class="deck-counter mono" id="counter">01 / 04</div>
+
+<script>
+(function(){
+  /* transcribed from the Week 48 reference screenshot — small print in the source image,
+     double-check against the raw report before using these numbers for real reporting */
+  var GAP_DATA = [
+    { site:'LMO', rows:[
+      { g:'Mining', gap:['BS pengawasan front/unit (FAD/MTN/OPP)'], tag:'SAP FAD: 4 L1', profile:'2/9 BS', risk:17 },
+      { g:'Pit Service & G&H', gap:['MTTR median Jl. Sambaliung melambat (MTN)'], tag:'SAP BUMA: 1 L2', profile:'2/9 MTTR SAP', risk:18 },
+      { g:'Drill & Blast', gap:['MTTR drainase D&B PQRT melambat (BUMA)'], tag:'SAP BUMA: 1 L2', profile:'2/9 MTTR SAP', risk:5 },
+      { g:'Maintenance', gap:['BS ID card di Pit Stop KM5 (FAD)'], tag:'SAP BUMA: 1 L1, 1 L2, SAP MTN: 1 L1', profile:'2/9 BS', risk:9 },
+      { g:'Environment', gap:['BS APD revegetasi PQRT (OPP)','MTTR vegetasi Pit Others melambat (HRB)'], tag:'SAP BUMA: 1 L1', profile:'3/9 BS MTTR SAP', risk:37 },
+      { g:'Logistic/LB3', gap:['Overdue temuan audit Yard Warehouse TU (CBK)'], tag:'SAP FAD: 1 L3', profile:'2/9 OD SAP', risk:12 },
+      { g:'Transportation', gap:['MTTR jarak parkir transport massal melambat (BUMA)'], tag:'SAP BUMA: 1 Safety Supt.', profile:'2/9 MTTR SAP', risk:13 },
+      { g:'Marine/Port', gap:['FC panel pompa Jetty (ACI); inspeksi belum baku'], tag:null, profile:'1/9 INC', risk:7 },
+    ]},
+    { site:'BMO 1', rows:[
+      { g:'CPP / Fixed Plant', gap:['Overdue CPP Binungan/Suaran'], tag:'SAP MTL: 1 L2', profile:'2/9 OD SAP', risk:12 },
+      { g:'Environment', gap:['Overdue pohon kering Nursery (UJB)'], tag:null, profile:'1/9 OD', risk:40 },
+      { g:'Project/Infra', gap:['Overdue Mine Closure (UJB)'], tag:null, profile:'1/9 OD', risk:116 },
+      { g:'General Facility', gap:['MTTR bahaya hewan Office (MTL) melambat'], tag:null, profile:'1/9 MTTR', risk:4 },
+      { g:'Marine/Port', gap:['GR + BS lepas pelampung Jetty Suaran (Mulya Jatra)','Overdue Pit /C2 (PAMA)'], tag:null, profile:'3/9 GR BS OD', risk:6 },
+    ]},
+    { site:'BMO 2', rows:[
+      { g:'Mining', gap:['BS pengawas di luar kabin, front Pit J (PAMA)','Overdue Pit /C2 (PAMA)'], tag:'SAP PAMA: 2 L2', profile:'3/9 BS OD SAP', risk:29 },
+      { g:'Pit Service & G&H', gap:['NM WT ambles Panaruban; overdue jalan (PAMA)','Golden time 12 menit (PAMA)','Overdue akses masyarakat di haubling B8 (SOS)'], tag:'SAP PAMA: 1 L1', profile:'4/9 NM WT OD GT', risk:19, recur:true },
+      { g:'Drill & Blast', gap:['Overdue D&B (PAMA)'], tag:null, profile:'2/9 MTTD OD', risk:5 },
+      { g:'Maintenance', gap:['Overdue ROM'], tag:null, profile:'1/9 OD', risk:18 },
+      { g:'Logistic/LB3', gap:['Overdue workshop'], tag:null, profile:'2/9 MTTR OD', risk:12 },
+      { g:'Project/Infra', gap:['Overdue MPRW Warehouse (PAMA)'], tag:null, profile:'1/9 OD', risk:10 },
+      { g:'General Facility', gap:['Overdue unit BRCS/CSPS APL (KKP)'], tag:'SAP PAMA: 1 L1', profile:'2/9 OD SAP', risk:121 },
+    ]},
+    { site:'BMO 3', rows:[
+      { g:'Mining', gap:['PSPP merokok dozer BR-115, koridor Hamparan'], tag:'SAP BAR: 1 L1', profile:'2/9 PSPP SAP', risk:45, recur:true },
+      { g:'Pit Service & G&H', gap:['MTTD kedisiplinan Mine Road S2 (BAR)'], tag:null, profile:'1/9 MTTD', risk:22 },
+      { g:'General Facility', gap:['Overdue kantor/pos'], tag:null, profile:'1/9 OD', risk:6 },
+      { g:'Lintas/validasi', gap:['GR headset BAR; jenis unit belum terverifikasi'], tag:null, profile:'1/9 GR', risk:105 },
+    ]},
+    { site:'SMO', rows:[
+      { g:'Mining', gap:['MTTR kantung air C2HU melambat (MTN)'], tag:'SAP MTN: 1 L2', profile:'2/9 MTTR SAP', risk:21 },
+      { g:'Pit Service & G&H', gap:['BS overspeed TR-3314, C2HU (MTN)'], tag:null, profile:'1/9 BS', risk:19 },
+      { g:'Drill & Blast', gap:['MTTD sounding C2H naik (MTN)'], tag:null, profile:'1/9 MTTD', risk:11 },
+      { g:'CPP / Fixed Plant', gap:['NM kabel tersangkut saat dumping ROM RC2 (MTN)','BS pengawasan APD Crusher (CMP)'], tag:null, profile:'2/9 NM BS', risk:15 },
+      { g:'Maintenance', gap:['BS supporting tools WS056 (MTN)','BS luar kabin C2H melambat (MTN)'], tag:'SAP MTN: 1 L1, 1 L2', profile:'3/9 BS MTTR SAP', risk:25 },
+      { g:'Environment', gap:['Overdue supporting tools Revegetasi Akatara'], tag:null, profile:'1/9 OD', risk:6 },
+      { g:'General Facility', gap:['Overdue genset (MBB) dan vegetasi (SJU)'], tag:null, profile:'1/9 OD', risk:42 },
+      { g:'Marine/Port', gap:['Overdue bahaya hewan Office BC (SJU)'], tag:null, profile:'1/9 OD', risk:6 },
+    ]},
+    { site:'GMO', rows:[
+      { g:'Mining', gap:['BS penerangan Pit J East melambat (PAMA)','Overdue kantung air Pit West (PAMA)'], tag:'SAP PAMA: 1 L1', profile:'3/9 BS OD SAP', risk:27 },
+      { g:'Pit Service & G&H', gap:['MTTD jalan licin Pit West naik (PAMA)'], tag:null, profile:'1/9 MTTD', risk:14 },
+      { g:'CPP / Fixed Plant', gap:['FA hose acetylene Crusher 02 (ACI)','BS operator menunduk di akses CPP (ARC)'], tag:null, profile:'2/9 INC BS', risk:18 },
+      { g:'Maintenance', gap:['BS traffic man Workshop A2B (MTL)'], tag:'SAP KDC: 2 L1', profile:'3/9 BS OD SAP', risk:11 },
+      { g:'Environment', gap:['BS traffic man Workshop Project Mess (SES)'], tag:null, profile:'2/9 OD SAP', risk:6 },
+      { g:'Project/Infra', gap:['Overdue tools Project Mess (SES)'], tag:null, profile:'2/9 OD SAP', risk:122 },
+    ]},
+  ];
+
+  (function renderGapTable(){
+    var tbody = document.getElementById('gapTbody');
+    if(!tbody) return;
+    var html = '';
+    GAP_DATA.forEach(function(group, gIdx){
+      group.rows.forEach(function(r, idx){
+        var gapHtml = r.gap.map(function(frag){ return '<span class="gap-sq"></span>' + frag; }).join(' &middot; ');
+        if(r.tag) gapHtml += ' &middot; <span class="sap-tag">' + r.tag + '</span>';
+        var cls = r.recur ? 'recur' : (gIdx % 2 ? 'band' : '');
+        html += '<tr' + (cls ? ' class="' + cls + '"' : '') + '>';
+        if(idx === 0) html += '<td class="site" rowspan="' + group.rows.length + '">' + group.site + '</td>';
+        html += '<td>' + r.g + '</td>';
+        html += '<td>' + gapHtml + '</td>';
+        html += '<td class="gp-code">' + r.profile + '</td>';
+        html += '<td><span class="risk-num">' + r.risk + '</span></td>';
+        html += '</tr>';
+      });
+    });
+    tbody.innerHTML = html;
+  })();
+
+  var slides = Array.prototype.slice.call(document.querySelectorAll('#deck .slide'));
+  var i = slides.findIndex(function(s){ return s.classList.contains('active'); });
+  if(i < 0) i = 0;
+  var counter = document.getElementById('counter');
+  function render(){
+    slides.forEach(function(s, idx){ s.classList.toggle('active', idx === i); });
+    counter.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+  }
+  function go(step){ i = Math.max(0, Math.min(slides.length - 1, i + step)); render(); }
+  document.getElementById('prev').addEventListener('click', function(){ go(-1); });
+  document.getElementById('next').addEventListener('click', function(){ go(1); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown'){ go(1); }
+    else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ go(-1); }
+  });
+  render();
+})();
+</script>
+
+</body>
+</html>
